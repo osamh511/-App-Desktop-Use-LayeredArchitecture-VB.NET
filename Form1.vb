@@ -1,7 +1,10 @@
 ﻿Imports LAERN_USE.BLL.Controller
 Imports LAERN_USE.BLL.Enums
 
-
+' 🔹 التدفق: Load → ملء Combo → Load Setting → Init Controller.
+' 🔹 الخوارزمية: قراءة File → Set Combo → حقن Mode في Controller.
+' 🔹 التأثير: يفصل UI عن Logic، يدعم تغيير Mode ديناميكياً. على البرنامج: يحفظ الإعدادات للتشغيل التالي.
+' 🔹 الروابط: يرتبط بـ StudentController (BLL.Controller)، StorageMode (Enums). سيترتبط بـ LoginForm إذا أضفت أمان
 Public Class Form1
     ' شكل تدفق البيانات بيتم على اساس 
     'والكنترول بيكلم controller الواجهه تكلم 
@@ -20,15 +23,20 @@ Public Class Form1
     '''واجهة المستخدم تنطلق ← تتحقق من إعدادات التخزين ← تتصرف بناءً عليه ← تبني النظام ديناميكياً
     ''' </summary>
     ''' <param name="sender"></param>
+    ''' <param name="mode">لقراءة إعدادات التخزين المحفوظة من ملف "Settings.txt"</param>
+    ''' <param name="ComboStorage"> يتم ضبط الخيار المحدد في الـ ComboBox بناءً على الوضع المختار (CSV أو Legacy) في الحدث FORM LODE</param>
+    ''' <param name="sender"></param>
     ''' <param name="e"></param>
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         'عند تشغيل البرنامج يحدث Form1_Load → LoadStorageSetting() → comboStorage.SelectedIndex → InitializeController()ي
-        ComboStorage.Items.Add("CSV")
-        ComboStorage.Items.Add("Legacy")
-        ComboStorage.Items.Add("xml")
+        ComboStorage.Items.Add("CSV") 'الخيار الاول
+        ComboStorage.Items.Add("Legacy") 'الخيار الثاني
+        'بعد إضافة هذين الخيارين، يقوم النظام بتحميل إعدادات التخزين المحفوظة عن طريق استدعاء الدالة
+        'LoadStorageSetting()
+
         Dim mode = LoadStorageSetting()
-        ComboStorage.SelectedIndex = If(mode = StorageMode.Csv, 0, 1)
-        InitializeController()
+        ComboStorage.SelectedIndex = If(mode = StorageMode.Csv, 0, 1) ' يتم ضبط الخيار المحدد في الـ ComboBox بناءً على الوضع المختار (CSV أو Legacy)
+        InitializeController() '
     End Sub
     '    ' 🧠 عندما يغيّر المستخدم الاختيار، يتم حفظه + إعادة بناء الكنترولر
     Private Sub ComboStorage_SelectedIndexChanged(sender As Object, e As EventArgs) Handles ComboStorage.SelectedIndexChanged
@@ -54,7 +62,16 @@ Public Class Form1
     '        المستخدم يختار التخزين عبر ComboBox
     'القيمة تُحوّل إلى سياق (Context) ← وهو StorageMode
     Private Sub InitializeController() 'تهيئة وحدة التحكم
-        ' هنا الخطوة الاولى لااستخدام Adapter
+        'الشرح الاخير
+        '     تقوم هذه الدالة بتحديد نوع التخزين المختار حاليًا في الـ ComboStorage
+        '     (سواء كان "CSV" أو "Legacy")، ثم تقوم بإنشاء كائن جديد من StudentController
+        '     وتمرير نوع التخزين هذا إليه. هذا يضمن أن وحدة التحكم (Controller)
+        '     يتم بناؤها ديناميكيًا بناءً على خيار المستخدم
+        '    ◦ تحديد StorageMode في الدالة InitializeController()، يقوم الكود بتحديد نوع التخزين الحالي (CSV أو Legacy) من خلال قيمة ComboStorage.SelectedIndex وتحويلها إلى متغير mode من نوع StorageMode.
+        '◦ إنشاء StudentController وتمرير mode: يتم إنشاء كائن جديد من StudentController وتعيينه للمتغير _controller الخاص بـ Form1، مع تمرير قيمة mode إليه كمعامل في الدالة البنائية
+
+
+        'هنا الخطوة الاولى لااستخدام Adapter
         '''        🔎 معنى هذا
         '''المستخدم اختار نوع التخزين
         '''يتم إنشاء
@@ -75,7 +92,7 @@ Public Class Form1
         '''                                    ↑
         '''                    [Csv / Legacy] IStudentRepository
         Dim mode = If(ComboStorage.SelectedIndex = 0, StorageMode.Csv, StorageMode.Legacy)
-        _controller = New StudentController(mode)
+        _controller = New StudentController(mode) '' 🔹 حقن Mode عبر Factory.
     End Sub
 
     '🔹 الخطوة 1: إنشاء الملف تلقائيًا عند اختيار التخزين
@@ -102,6 +119,20 @@ Public Class Form1
     '''تقرأ الإعداد ← تقرر نوع التخزين ← تستدعي Factory ← تُحقن في StudentController
     ''' </summary>
     Private Function LoadStorageSetting() As StorageMode
+        'الشرح النهائي
+        'يقوم النظام بتحميل إعدادات التخزين المحفوظة عن طريق استدعاء الدالة LoadStorageSetting()
+        '، ثم يقوم بضبط الخيار المحدد في الـ
+        'ComboBox
+        'بناءً على الوضع المختار (CSV أو Legacy).
+        'بحيث
+        'هذه الدالة تُرجع قيمة من نوع StorageMode (إما StorageMode.Csv أو StorageMode.Legacy)
+
+        'الشرح الاولي
+        '  هنا تم انشاء ملف الاعدادات بنائن على بداية تشغيل البرنامج عن طريق الدالة
+        '    بحيث تقراء منة علاشان تعرف نوع التخزين المناسب وبعدما تشوف نوع التخزين المناسب وبعد ذالك يتم انشاء وحدة التحكم بنائن على الاختيار هاذى    LoadStorageSettingبحيث اول عمل لة يقوم بقرائة دالة قرائت الاعدادات الي هيForm1_Load
+        ' بحيث ان الدالةInitializeController تقوم بهاذي الوظيفة
+        ' 
+        '  عملها تقراء منه علاشان نوع التخزين المطلوب واذى عرفت نوع التخزين تقوم  
         If IO.File.Exists("Settings.txt") Then
             Dim value = IO.File.ReadAllText("Settings.txt").Replace("StorageMode=", "").Trim()
             If value = "CSV" Then Return StorageMode.Csv
@@ -114,7 +145,7 @@ Public Class Form1
 
 
 
-
+    ' 🔹 CRUD Buttons: مثل Add → Collect Inputs → Call Controller.AddStudent.
     'Private ReadOnly _controller As StudentController = New StudentController()
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
         Dim id As Integer = Integer.Parse(txtId.Text)
@@ -129,7 +160,7 @@ Public Class Form1
         ''' ويُرسل كوحدة موحّدة للتعامل
         ''' دون الحاجة لتمرير كل خاصية على حدة داخل الوظائف
 
-        _controller.AddStudent(id, name, age)
+        _controller.AddStudent(id, name, age) '🔹 تمرير إلى Controller (LSP).
         MessageBox.Show("تمت إضافة الطالب!")
     End Sub
 
