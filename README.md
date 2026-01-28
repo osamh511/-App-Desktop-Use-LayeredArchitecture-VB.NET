@@ -6,16 +6,7 @@
 
 > 🎯 الهدف من المشروع ليس فقط CRUD
 > بل **تعلم كيف تُبنى أنظمة Backend نظيفة وقابلة للتوسعة والتبديل**
-✅ يطبق Clean Architecture بشكل فعلي
-✅ Repository Pattern
-✅ Adapter Pattern
-✅ Bridge Pattern
-✅ Factory Pattern
-✅ Dependency Injection
-✅ DIP + OCP + SRP + LSP
-✅ تبديل التخزين ديناميكيًا (CSV / Legacy)
-✅ Settings.txt لحفظ الإعدادات
-✅ Controller Layer كوسيط بين UI و BLL
+
 ---
 
 ## 🚀 فكرة المشروع
@@ -247,7 +238,7 @@ Backend Desktop Developer – VB.NET
 * Desktop Backend Systems
 * SOLID Principles
 
-GitHub: (https://github.com/osamh511)
+GitHub: (ضع رابطك هنا)
 
 ---
 
